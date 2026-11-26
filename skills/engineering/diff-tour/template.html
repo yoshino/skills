@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{差分の短い名前と PR 番号。例: リリースの判定 #49}}</title>
+<style>
+/* Self-contained: no external fonts, scripts or stylesheets. */
+:root {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --sunken: #e8ebef;
+  --ink: #161b22;
+  --muted: #59636e;
+  --line: #d6dbe1;
+  --line-strong: #9aa5b1;
+  --edge: #3d4752;
+  --accent: #1f5fae;
+  --one: #b4321f;
+  --one-soft: #fbe4df;
+  --two: #2c6e49;
+  --two-soft: #ddf0e4;
+  --warn: #9a5b00;
+  --sketch: #6a4fc4;
+  --sketch-soft: #efebfb;
+  --add-bg: #e3f6e8;
+  --add-ink: #1a5c2e;
+  --del-bg: #fde8e6;
+  --del-ink: #8e2a1c;
+  --hunk-bg: #e6eefa;
+  --real-bar: #222a33;
+  --on-real-bar: #f3f5f7;
+  --font-body: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1216;
+    --surface: #161c22;
+    --sunken: #1f272f;
+    --ink: #e4e9ee;
+    --muted: #9aa6b2;
+    --line: #2b343e;
+    --line-strong: #56626e;
+    --edge: #b9c3cd;
+    --accent: #7db0f2;
+    --one: #ff8c78;
+    --one-soft: #3d1d17;
+    --two: #6fd39a;
+    --two-soft: #15301f;
+    --warn: #f0b35a;
+    --sketch: #b3a3f5;
+    --sketch-soft: #221d3d;
+    --add-bg: #12301c;
+    --add-ink: #8fe0a8;
+    --del-bg: #3a1714;
+    --del-ink: #ffa597;
+    --hunk-bg: #182a40;
+    --real-bar: #05080b;
+    --on-real-bar: #e4e9ee;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1216;
+  --surface: #161c22;
+  --sunken: #1f272f;
+  --ink: #e4e9ee;
+  --muted: #9aa6b2;
+  --line: #2b343e;
+  --line-strong: #56626e;
+  --edge: #b9c3cd;
+  --accent: #7db0f2;
+  --one: #ff8c78;
+  --one-soft: #3d1d17;
+  --two: #6fd39a;
+  --two-soft: #15301f;
+  --warn: #f0b35a;
+  --sketch: #b3a3f5;
+  --sketch-soft: #221d3d;
+  --add-bg: #12301c;
+  --add-ink: #8fe0a8;
+  --del-bg: #3a1714;
+  --del-ink: #ffa597;
+  --hunk-bg: #182a40;
+  --real-bar: #05080b;
+  --on-real-bar: #e4e9ee;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  line-height: 1.75;
+}
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px max(16px, env(safe-area-inset-right, 0px)) 96px max(16px, env(safe-area-inset-left, 0px));
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; overflow-wrap: anywhere; }
+:not(pre) > code { background: var(--sunken); padding: 0.08em 0.35em; border-radius: 4px; }
+.muted { color: var(--muted); }
+.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.add { color: var(--add-ink); }
+.del { color: var(--del-ink); }
+
+/* header */
+.eyebrow { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.14em; color: var(--accent); }
+h1 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); line-height: 1.3; margin: 6px 0 12px; text-wrap: balance; }
+.lead { font-size: 1.08rem; max-width: 46rem; }
+.meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 4px 24px; margin: 10px 0 0; font-size: 0.88rem; }
+.meta div { display: flex; gap: 10px; min-width: 0; }
+.meta dt { flex: 0 0 4.5rem; color: var(--muted); font-weight: 700; }
+.meta dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.meta .sha { font-size: 0.82em; }
+.nospec { color: var(--warn); font-weight: 700; }
+.ci { margin-top: 6px; font-size: 0.88rem; }
+.ci + h1, .meta + h1 { margin-top: 28px; }
+.ci-tag { color: var(--muted); font-weight: 700; margin-right: 6px; }
+.ok { color: var(--two); font-weight: 700; }
+.warn { color: var(--warn); font-weight: 700; }
+
+/* sections */
+section { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 32px; }
+h2 { font-size: 1.4rem; line-height: 1.4; margin: 4px 0 12px; text-wrap: balance; }
+h3 { font-size: 1rem; margin: 28px 0 8px; }
+.sec-lead { color: var(--muted); margin-bottom: 14px; max-width: 46rem; }
+.ch-label { font-size: 0.82rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.ch-lead { font-size: 1.06rem; font-weight: 600; max-width: 46rem; }
+.ticket { font-family: var(--font-mono); }
+
+/* door badges */
+.door { display: inline-block; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; padding: 0 8px; border-radius: 999px; border: 1.5px solid; white-space: nowrap; line-height: 1.6; }
+.door.one { color: var(--one); background: var(--one-soft); }
+.door.two { color: var(--two); background: var(--two-soft); }
+
+/* ゆっくり読むもの */
+.slow { margin: 0; padding-left: 1.4em; }
+.slow li { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.slow .where { color: var(--muted); font-size: 0.88rem; white-space: nowrap; }
+.none { color: var(--muted); }
+.verdicts { margin-top: 16px; }
+.verdicts summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+
+/* tables */
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem; background: var(--surface); }
+th, td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+th { font-size: 0.8rem; color: var(--muted); font-weight: 700; background: var(--sunken); }
+th.num { text-align: right; }
+.toc tr.total td { font-weight: 700; border-top: 2px solid var(--line-strong); }
+.toc tr.skip-row td { color: var(--muted); }
+.files td:first-child { width: 55%; }
+.files .hunks { font-family: var(--font-mono); font-size: 0.82rem; }
+.tag { font-size: 0.75rem; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-left: 4px; }
+.tests td:first-child { width: 45%; }
+.tests td:empty { background: repeating-linear-gradient(-45deg, var(--one-soft) 0 6px, transparent 6px 12px); }
+.test-name { font-weight: 600; }
+.cmd { margin-top: 8px; font-size: 0.86rem; }
+.cmd code { user-select: all; }
+.ref { white-space: nowrap; }
+.owner { font-size: 0.85em; white-space: nowrap; }
+
+/* sketch: drawn by the agent to explain. Dashed, tinted, labelled. */
+.fig-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; margin-top: 18px; }
+.fig-row.wide { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 760px) { .fig-row { grid-template-columns: minmax(0, 1fr); } }
+.fig-text > * + * { margin-top: 0.6em; }
+figure { margin: 0; min-width: 0; }
+.sketch { position: relative; border: 1.5px dashed var(--sketch); background: var(--sketch-soft); border-radius: 10px; padding: 26px 16px 14px; }
+.sketch::before { content: "スケッチ（説明の図・実物ではない）"; position: absolute; top: 6px; left: 12px; font-size: 0.72rem; font-weight: 700; color: var(--sketch); letter-spacing: 0.04em; }
+.sketch figcaption { color: var(--muted); font-size: 0.84rem; margin-top: 10px; }
+.sketch svg { display: block; width: 100%; height: auto; min-width: var(--minw, 0); margin: 0 auto; }
+.svg-scroll, .mm { overflow-x: auto; }
+
+/* Mermaid figures: build draws each twice; show the one for the theme. A
+   figure shrinks to fit, except on a phone, where it scrolls sideways rather
+   than shrink below three quarters (--mm-minw, set by build). */
+@media (max-width: 760px) { .mm svg { min-width: var(--mm-minw, 0); } }
+.mm-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .mm-light { display: none; }
+  :root:not([data-theme="light"]) .mm-dark { display: block; }
+}
+:root[data-theme="dark"] .mm-light { display: none; }
+:root[data-theme="dark"] .mm-dark { display: block; }
+
+/* before / after, side by side */
+.ba { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px 24px; align-items: start; }
+.ba-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 4px; }
+
+/* legend for the classes every figure shares */
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; font-size: 0.8rem; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: 16px; height: 11px; margin-right: 6px; vertical-align: -1px; border-radius: 3px; border: 1.5px solid; }
+.legend .lg-add::before { background: var(--add-bg); border-color: var(--add-ink); border-width: 2px; }
+.legend .lg-del::before { background: var(--del-bg); border-color: var(--del-ink); border-style: dashed; }
+.legend .lg-ext::before { background: var(--sunken); border-color: var(--line-strong); border-style: dotted; }
+.legend .lg-key::before { background: var(--surface); border-color: var(--accent); border-width: 3px; }
+
+/* svg parts for hand-built figures; nd-add / nd-del / nd-ext match the legend */
+.nd rect { fill: var(--surface); stroke: var(--edge); stroke-width: 1.5; }
+.nd-add rect { fill: var(--add-bg); stroke: var(--add-ink); stroke-width: 2; }
+.nd-del rect { fill: var(--del-bg); stroke: var(--del-ink); stroke-dasharray: 5 3; }
+.nd-ext rect { fill: var(--sunken); stroke: var(--line-strong); stroke-dasharray: 2 2; }
+.tn { font-family: var(--font-body); font-size: 13px; font-weight: 700; fill: var(--ink); }
+.tsub { font-family: var(--font-mono); font-size: 11px; fill: var(--muted); }
+.e { fill: none; stroke: var(--edge); stroke-width: 1.5; }
+.e-reply { stroke-dasharray: 4 3; }
+.ah { fill: var(--edge); }
+.el { font-family: var(--font-mono); font-size: 10.5px; fill: var(--muted); }
+
+/* real diff: taken from git by build. Solid, dark bar, full-row colours. */
+.real { margin-top: 18px; border: 1.5px solid var(--real-bar); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.real .why { padding: 10px 14px; background: var(--one-soft); border-bottom: 1px solid var(--line); }
+.real-head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 6px 14px; background: var(--real-bar); color: var(--on-real-bar); font-size: 0.8rem; }
+.real-head code { background: none; color: inherit; padding: 0; }
+.real-head a { color: inherit; }
+.real-tag { font-weight: 700; letter-spacing: 0.06em; }
+pre.diff { margin: 0; overflow-x: auto; font-size: 0.8rem; line-height: 1.55; }
+pre.diff code { display: block; min-width: max-content; font-size: inherit; }
+pre.diff span { display: block; padding: 0 14px; white-space: pre; }
+pre.diff .d-add { background: var(--add-bg); color: var(--add-ink); }
+pre.diff .d-del { background: var(--del-bg); color: var(--del-ink); }
+pre.diff .d-hunk { background: var(--hunk-bg); color: var(--muted); }
+pre.diff .d-head { color: var(--muted); font-weight: 700; }
+pre.diff .d-ctx { color: var(--ink); }
+pre.diff .d-note { color: var(--muted); font-style: italic; }
+pre.code { margin: 0; padding: 10px 14px; overflow-x: auto; font-size: 0.8rem; line-height: 1.55; }
+
+/* 説明しないファイル */
+.skip + .skip { margin-top: 20px; }
+.skip-why { font-weight: 700; margin-bottom: 6px; }
+
+/* folds: 振る舞いとテスト, 実物, 説明しないファイル. Closed until the reader
+   opens one; a link to something inside opens it (the script at the end). */
+details.fold { margin-top: 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+details.fold > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 14px; cursor: pointer; list-style: none; border-radius: 8px; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform 0.15s; }
+details.fold[open] > summary::before { transform: rotate(45deg); }
+details.fold > summary:hover { background: var(--sunken); }
+details.fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+details.fold > summary > h2, details.fold > summary > h3 { margin: 0; }
+details.fold:has(.real .why) > summary::after { content: "one-way door の実物の diff がある"; color: var(--one); font-size: 0.8rem; font-weight: 700; }
+.fold-body { padding: 4px 14px 16px; }
+.fold-body > .real:first-child, .fold-body > .table-wrap:first-child { margin-top: 0; }
+
+/* 動かして確かめる */
+.start { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+.start-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
+pre.steps { margin: 6px 0 8px; padding: 8px 12px; background: var(--sunken); border-radius: 6px; overflow-x: auto; font-size: 0.82rem; line-height: 1.6; }
+pre.steps code { user-select: all; }
+/* A narrow screenshot sits beside its steps; a wide one wraps below them at its own size. */
+.try { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-start; margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--line); }
+.try-text { flex: 1 1 300px; min-width: 0; }
+.try .shot { flex: 0 1 auto; max-width: 100%; }
+.try h3 { margin: 0 0 6px; }
+.try-steps { margin: 0; padding-left: 1.4em; }
+.try-steps li + li { margin-top: 2px; }
+.expect { margin-top: 10px; padding: 6px 10px; border-left: 3px solid var(--two); background: var(--two-soft); border-radius: 0 6px 6px 0; font-size: 0.92rem; }
+/* screenshot: taken by shoot from HEAD running. Solid frame, labelled, unlike a sketch. */
+.shot { position: relative; border: 1.5px solid var(--line-strong); border-radius: 10px; background: var(--surface); padding: 26px 10px 10px; }
+.shot::before { content: "画面（HEAD を起動して撮影）"; position: absolute; top: 6px; left: 12px; font-size: 0.72rem; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; }
+.shot img { display: block; max-width: 100%; height: auto; margin: 0 auto; border: 1px solid var(--line); border-radius: 4px; }
+.shot figcaption { color: var(--muted); font-size: 0.84rem; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="eyebrow">差分ツアー</p>
+  <!-- spec: the spec's issue (#40) or path; "none" when there is no spec. build fills the PR, branch, HEAD and base SHAs, and the size. -->
+  <dt-meta spec="{{#40 か spec のパスか none}}"></dt-meta>
+  <!-- CI as the PR body states it, in a few words; sha= the commit the body says it ran on, left out when the body names none. With no CI result in the body, write 「本文に CI の結果なし」 and no sha. Delete the line when there is no PR. -->
+  <dt-ci sha="{{本文が書く SHA}}">{{本文が書く CI の結果}}</dt-ci>
+  <h1>{{差分の短い名前}}</h1>
+  <p class="lead">{{この差分が何をするかの一文。spec がなければ「spec を使わず、差分から振る舞いをまとめた」と続ける}}</p>
+  <!-- The whole shape in one figure: usually a Mermaid flowchart of the parts this diff touches, what it adds marked :::add (references/figures.md). The text beside it says only what the figure needs. Keep the legend; delete an item no figure on the page uses. -->
+  <div class="fig-row">
+    <figure class="sketch">
+      <dt-mermaid>
+{{全体の形の図: Mermaid}}
+      </dt-mermaid>
+    </figure>
+    <div class="fig-text"><p>{{図が支える短い文}}</p></div>
+  </div>
+  <p class="legend"><span class="lg-add">この差分で加わる</span><span class="lg-del">この差分で消える</span><span class="lg-ext">システムの外</span><span class="lg-key">図の要点</span></p>
+</header>
+
+<!-- Only when the diff changes something a person can touch: a screen, a command, an API. Delete the whole section otherwise. references/trying.md says what to write and how to take the screenshots. -->
+<section id="try">
+  <h2>動かして確かめる</h2>
+  <p class="sec-lead">{{触れるものを一文で。例: 新しい画面が 3 つある。どれも admin でログインして確かめる}}</p>
+  <div class="start">
+    <p class="start-label">起動</p>
+    <pre class="steps"><code>{{手元でこのブランチを起動するコマンド。リポジトリの README のとおり}}</code></pre>
+    <p>{{開く URL と、ログインする User}}</p>
+  </div>
+  <!-- One .try per thing to touch, in chapter order. Delete the figure when there is no screenshot. -->
+  <div class="try">
+    <div class="try-text">
+      <h3>{{触るもの}} <a class="owner" href="#{{ch-slug}}">→ 章 {{N}}</a></h3>
+      <ol class="try-steps">
+        <li>{{やること。画面の文字のとおりに}}</li>
+      </ol>
+      <p class="expect">{{見えるはずのもの}}</p>
+    </div>
+    <figure class="shot"><dt-shot src="{{shots/….png}}" alt="{{写っているもの}}"></dt-shot></figure>
+  </div>
+</section>
+
+<section id="slow">
+  <h2>ゆっくり読むもの</h2>
+  <p class="sec-lead">戻せない変更（one-way door）。時間がなくても、ここに並ぶものだけは実物の diff を読む。</p>
+  <!-- One <dt-door> per candidate in the facts, in the facts' order, then the one-way doors the rules missed (path= instead of candidate=). The text is the reason in one sentence: for one-way, what cannot be undone; for two-way, why it can. -->
+  <dt-doors>
+    <dt-door candidate="{{D01}}" door="{{one-way か two-way}}">{{理由の一文}}</dt-door>
+    <dt-door path="{{規則が拾わなかったファイル}}" door="one-way">{{なぜ戻せないかの一文}}</dt-door>
+  </dt-doors>
+</section>
+
+<section id="chapters">
+  <h2>章の一覧</h2>
+  <div class="table-wrap"><dt-toc></dt-toc></div>
+</section>
+
+<!-- One <dt-chapter> per chapter, in the spec's order. id is ch- plus a short English slug; tickets are the labels (#12 #13), empty when none; blast is one word. -->
+<dt-chapter id="{{ch-slug}}" title="{{章名: spec の振る舞いのまとまり}}" tickets="{{#12 #13}}" blast="{{一語}}">
+  <p class="ch-lead">{{今できるようになったことの一文}}</p>
+  <!-- The smallest figure that shows the point, with the short text it supports beside it. Pick the view in references/figures.md: a Mermaid diagram, a before / after pair, or hand-built SVG. Add class="wide" to the row for a wide figure or a before / after pair. -->
+  <div class="fig-row">
+    <figure class="sketch">
+      <dt-mermaid>
+{{図: Mermaid}}
+      </dt-mermaid>
+    </figure>
+    <div class="fig-text"><p>{{図が支える短い文}}</p></div>
+  </div>
+  <details class="fold">
+    <summary><h3>振る舞いとテスト</h3></summary>
+    <div class="fold-body">
+    <!-- One row per behaviour this chapter adds. The test cell holds <dt-test> with the test's name copied from the file; leave the cell empty when no test was found. -->
+    <div class="table-wrap">
+    <table class="tests">
+      <thead><tr><th>振る舞い</th><th>テスト</th></tr></thead>
+      <tbody>
+        <tr><td>{{振る舞い}}</td><td><dt-test file="{{テストのファイル}}">{{テスト名}}</dt-test></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="cmd">確かめるなら <code>{{この章のテストを走らせるコマンド}}</code></p>
+    </div>
+  </details>
+  <details class="fold">
+    <summary><h3>実物</h3></summary>
+    <div class="fold-body">
+    <!-- Every changed file this chapter owns: one path or glob per line. A file another chapter owns is mentioned with <dt-ref path="…"></dt-ref>, never listed twice. -->
+    <div class="table-wrap">
+    <dt-files>
+      {{パスか glob を1行に1つ}}
+    </dt-files>
+    </div>
+    <!-- One <dt-diff> per one-way door file this chapter owns; build puts the reason above the real diff. Delete when the chapter has none. -->
+    <dt-diff path="{{one-way door のファイル}}"></dt-diff>
+    </div>
+  </details>
+</dt-chapter>
+
+<section id="skipped">
+  <details class="fold">
+    <summary><h2>説明しないファイル</h2></summary>
+    <div class="fold-body">
+    <!-- One <dt-skip> per group (fixtures, lockfiles, generated files), with its reason in one line. -->
+    <dt-skip reason="{{まとまりの理由の一行}}">
+      {{パスか glob を1行に1つ}}
+    </dt-skip>
+    </div>
+  </details>
+</section>
+
+</main>
+<script>
+/* A link to something inside a closed fold opens the fold first. */
+function openFoldsAround(id) {
+  let el = id && document.getElementById(id);
+  const target = el;
+  for (; el; el = el.parentElement) if (el.tagName === "DETAILS") el.open = true;
+  return target;
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (a) openFoldsAround(decodeURIComponent(a.hash.slice(1)));
+});
+if (location.hash) openFoldsAround(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+</script>
+</body>
+</html>
