@@ -1,27 +1,24 @@
 # skills
 
-自分用の [Claude Code](https://claude.com/claude-code) の skill。
+自分用の [Claude Code](https://claude.com/claude-code) の skill。[mattpocock/skills](https://github.com/mattpocock/skills) の流れ（`to-spec → to-tickets → implement-spec → code-review → retro`）と一緒に使い、そこにない段を足す。
 
-| skill | 何をするか |
-| --- | --- |
-| [`/diff-tour`](skills/engineering/diff-tour/SKILL.md) | 1つの PR か branch の差分を、spec の振る舞いごとの章に分けた **差分ツアー**（1枚の HTML ページ）にする。戻せない変更を先に見せ、触れるものがあれば動かし方とスクリーンショットを載せる。詳しくは [docs/engineering/diff-tour.md](docs/engineering/diff-tour.md) |
-
-## 使い方
-
-skill のディレクトリを `~/.claude/skills/` にリンクする。
+## 入れ方
 
 ```sh
-ln -s "$PWD/skills/engineering/diff-tour" ~/.claude/skills/diff-tour
+git clone https://github.com/yoshino/skills.git
+skills/scripts/link-skills.sh
 ```
 
-diff-tour が使うもの: macOS（`sips`）、Python 3（標準ライブラリだけ）、git、`gh`（PR を対象にするとき）、Google Chrome（別の場所にあるときは `CHROME` にそのパス）。Mermaid は build が初回に jsDelivr から取り、`~/.cache/diff-tour` に置く。
+各 skill が `~/.claude/skills` へのシンボリックリンクになるので、`git pull` すれば入っている skill も新しくなる。skill を足したり消したりしたら、もう一度走らせる。
 
-## テスト
+## Reference
 
-```sh
-python3 -I -m unittest discover -s skills/engineering/diff-tour/tests
-```
+skill は、誰が呼べるかで2つに分かれる。**User-invoked** は自分で名前を打ったときだけ動き、**Model-invoked** は自分で打つほか、作業が合えば agent が自分で使う。
 
-## 用語
+### Engineering
 
-skill が使う言葉は [CONTEXT.md](CONTEXT.md)、決めたことは [docs/adr/](docs/adr/) にある。
+コードの仕事で使う skill。
+
+**User-invoked**
+
+- **[diff-tour](./skills/engineering/diff-tour/SKILL.md)**: 1つの PR か branch の差分を、spec の振る舞いごとの章に分けた1枚の HTML ページ（差分ツアー）にする。マージを決める前に、戻せない変更を実物の diff で読み、触れるものは動かして確かめる。詳しくは [docs](./docs/engineering/diff-tour.md)。

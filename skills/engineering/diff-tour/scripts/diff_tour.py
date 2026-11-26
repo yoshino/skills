@@ -16,7 +16,7 @@ build  Checks the draft against the facts and the repository, fills the holes
        SVG in headless Chrome, and writes the page to
        ~/diff-tours/<repo>/<branch>-<sha>.html, printing its path. On any
        problem it prints every error and exits 1 without writing.
-shoot  Runs a plan (references/trying.md) against the app the agent started
+shoot  Runs a plan (TRYING.md) against the app the agent started
        on this machine: logs in, clicks, waits, and saves each screenshot
        into OUT_DIR, printing its path.
 look   Screenshots a page in headless Chrome, every fold open, and prints

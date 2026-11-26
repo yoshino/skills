@@ -286,7 +286,7 @@ pre.steps code { user-select: all; }
   <dt-ci sha="{{本文が書く SHA}}">{{本文が書く CI の結果}}</dt-ci>
   <h1>{{差分の短い名前}}</h1>
   <p class="lead">{{この差分が何をするかの一文。spec がなければ「spec を使わず、差分から振る舞いをまとめた」と続ける}}</p>
-  <!-- The whole shape in one figure: usually a Mermaid flowchart of the parts this diff touches, what it adds marked :::add (references/figures.md). The text beside it says only what the figure needs. Keep the legend; delete an item no figure on the page uses. -->
+  <!-- The whole shape in one figure: usually a Mermaid flowchart of the parts this diff touches, what it adds marked :::add (FIGURES.md). The text beside it says only what the figure needs. Keep the legend; delete an item no figure on the page uses. -->
   <div class="fig-row">
     <figure class="sketch">
       <dt-mermaid>
@@ -298,7 +298,7 @@ pre.steps code { user-select: all; }
   <p class="legend"><span class="lg-add">この差分で加わる</span><span class="lg-del">この差分で消える</span><span class="lg-ext">システムの外</span><span class="lg-key">図の要点</span></p>
 </header>
 
-<!-- Only when the diff changes something a person can touch: a screen, a command, an API. Delete the whole section otherwise. references/trying.md says what to write and how to take the screenshots. -->
+<!-- Only when the diff changes something a person can touch: a screen, a command, an API. Delete the whole section otherwise. TRYING.md says what to write and how to take the screenshots. -->
 <section id="try">
   <h2>動かして確かめる</h2>
   <p class="sec-lead">{{触れるものを一文で。例: 新しい画面が 3 つある。どれも admin でログインして確かめる}}</p>
@@ -338,7 +338,7 @@ pre.steps code { user-select: all; }
 <!-- One <dt-chapter> per chapter, in the spec's order. id is ch- plus a short English slug; tickets are the labels (#12 #13), empty when none; blast is one word. -->
 <dt-chapter id="{{ch-slug}}" title="{{章名: spec の振る舞いのまとまり}}" tickets="{{#12 #13}}" blast="{{一語}}">
   <p class="ch-lead">{{今できるようになったことの一文}}</p>
-  <!-- The smallest figure that shows the point, with the short text it supports beside it. Pick the view in references/figures.md: a Mermaid diagram, a before / after pair, or hand-built SVG. Add class="wide" to the row for a wide figure or a before / after pair. -->
+  <!-- The smallest figure that shows the point, with the short text it supports beside it. Pick the view in FIGURES.md: a Mermaid diagram, a before / after pair, or hand-built SVG. Add class="wide" to the row for a wide figure or a before / after pair. -->
   <div class="fig-row">
     <figure class="sketch">
       <dt-mermaid>
