@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{PBI の番号とステップ。例: PBI-123 2 タスク}}</title>
+<style>
+:root {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --sunken: #eceff3;
+  --ink: #161b22;
+  --muted: #59636e;
+  --line: #d6dbe1;
+  --accent: #1f5fae;
+  --o-bg: #dce8fb; --o-ink: #1d4b8a;
+  --p-bg: #dcf1e3; --p-ink: #22663d;
+  --a-bg: #fde5cc; --a-ink: #8a4a0b;
+  --tag-bg: #f3e8c4; --tag-ink: #6b5200;
+  --font-body: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1317;
+    --surface: #171d23;
+    --sunken: #1f272f;
+    --ink: #e4e9ee;
+    --muted: #9aa6b2;
+    --line: #2d3640;
+    --accent: #7db0f2;
+    --o-bg: #1b2f4d; --o-ink: #a9c8f5;
+    --p-bg: #173322; --p-ink: #95dbac;
+    --a-bg: #3d2812; --a-ink: #f5c08a;
+    --tag-bg: #3a3112; --tag-ink: #ecd48a;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.75 var(--font-body); }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px 48px; }
+a { color: var(--accent); }
+nav.steps { display: flex; flex-wrap: wrap; gap: 4px; padding: 12px 0; font-size: 13px; }
+nav.steps a { padding: 4px 10px; border-radius: 999px; text-decoration: none; color: var(--muted); background: var(--sunken); }
+nav.steps a.now { color: var(--surface); background: var(--accent); }
+header { padding: 8px 0 16px; border-bottom: 1px solid var(--line); }
+.crumb { margin: 0; color: var(--muted); font-size: 13px; }
+h1 { margin: 4px 0 8px; font-size: 26px; line-height: 1.4; }
+.lead { margin: 0 0 12px; }
+dl.stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+dl.stats div { padding: 4px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+dl.stats dt { display: inline; color: var(--muted); font-size: 12px; }
+dl.stats dd { display: inline; margin: 0 0 0 6px; font-weight: 700; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
+main section { margin-top: 32px; }
+h2 { font-size: 20px; margin: 0 0 12px; padding-bottom: 4px; border-bottom: 2px solid var(--line); }
+h3 { font-size: 17px; margin: 24px 0 8px; }
+h4 { font-size: 14px; margin: 12px 0 4px; color: var(--muted); }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: 14px; }
+th, td { padding: 6px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--sunken); font-weight: 600; }
+tr.group th { background: var(--surface); color: var(--accent); }
+mark { padding: 0 3px; border-radius: 3px; }
+mark.o { background: var(--o-bg); color: var(--o-ink); }
+mark.p { background: var(--p-bg); color: var(--p-ink); }
+mark.a { background: var(--a-bg); color: var(--a-ink); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pair > div { padding: 4px 16px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.pair > div:last-child { border-color: var(--accent); }
+@media (max-width: 720px) { .pair { grid-template-columns: 1fr; } }
+.eid, .tid { display: inline-block; min-width: 2.6em; margin-right: 4px; padding: 0 6px; border-radius: 4px; background: var(--sunken); font: 600 12px/1.8 var(--font-mono); text-align: center; }
+.tag { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 4px; background: var(--tag-bg); color: var(--tag-ink); font-size: 12px; }
+details.fold { margin: 8px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+details.fold > summary { padding: 8px 12px; cursor: pointer; font-weight: 600; }
+details.fold > :not(summary) { margin-left: 12px; margin-right: 12px; }
+figure { margin: 12px 0; }
+pre.mermaid { margin: 0; padding: 16px; overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; text-align: center; }
+figcaption { margin-top: 6px; color: var(--muted); font-size: 13px; }
+.task { margin: 12px 0; padding: 4px 16px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.task .meta { margin: 0; color: var(--muted); font-size: 13px; }
+a.card { display: block; margin: 8px 0; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); text-decoration: none; }
+a.card:hover { border-color: var(--accent); }
+dl.qa dt { margin-top: 12px; font-weight: 600; }
+dl.qa dd { margin: 2px 0 0 1.5em; }
+code { font: 13px var(--font-mono); background: var(--sunken); padding: 0 4px; border-radius: 3px; }
+footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+nav.pager { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- Add class="now" to this page's own link. -->
+<nav class="steps" aria-label="ステップ">
+  <a href="index.html">目次</a>
+  <a href="1-state.html">1 状態</a>
+  <a href="2-tasks.html">2 タスク</a>
+  <a href="3-objects.html">3 オブジェクト</a>
+  <a href="4-flow.html">4 流れ</a>
+</nav>
+
+<header>
+  <p class="crumb">{{PBI の番号} ／ {ステップ。例: ステップ 2：タスク}}</p>
+  <h1>{{このページの問いに答える1文。例: 現在の状態を期待状態にするタスク}}</h1>
+  <p class="lead">{{2〜3文。前のステップから何を受け取り、ここで何を決め、次のステップに何を渡すか}}</p>
+  <!-- The counts this page is about, e.g. 期待状態 12 項目, タスク 9 件, 作成 2026-12-02. -->
+  <dl class="stats">
+    <div><dt>{{名前}}</dt><dd>{{数}}</dd></div>
+  </dl>
+  <!-- One link per section of this page. -->
+  <nav class="toc"><a href="#{{id}}">{{節の名前}}</a></nav>
+</header>
+
+<main>
+<!-- The sections, in the order the step's procedure file lists them, each <section id="…"><h2>…</h2>…</section>. Build them from these parts:
+  - A table goes inside <div class="scroll">. A row <tr class="group"><th colspan="…">…</th></tr> heads a group of rows.
+  - 現在 and 期待 (page 1): under an <h3> naming the theme, <div class="pair"><div><h4>現在</h4><ul>…</ul></div><div><h4>期待</h4><ul><li><span class="eid">E1</span>…</li></ul></div></div>.
+  - PBI 記載: <span class="tag">PBI 記載</span> after the item.
+  - Objects, properties, actions in running text: <mark class="o">, <mark class="p">, <mark class="a">.
+  - A fold: <details class="fold"><summary>…</summary>…</details>. Figures stay outside folds.
+  - A figure: <figure><pre class="mermaid">…</pre><figcaption>…</figcaption></figure>.
+  - A task (page 2): <div class="task" id="A1"><h3><span class="tid">A1</span>…</h3><p class="meta">場所・規模・人の作業・先に要るもの・期待状態</p><h4>やること</h4><ul>…</ul><h4>終わりの確認</h4><p>…</p></div>.
+  - 出た問いと答え: <dl class="qa"><dt>…</dt><dd>…</dd></dl>.
+  On index.html: a section ステップ with one <a class="card" href="…"> per step (its number and name, 問い, 次に渡すもの), then a section 決めたこと as a table (#, 決めたこと, ページ). -->
+</main>
+
+<footer>
+  <!-- The previous and next pages; index.html links 1-state.html only. -->
+  <nav class="pager"><a href="{{前のページ}}">← {{前のページの名前}}</a><a href="{{次のページ}}">{{次のページの名前}} →</a></nav>
+  <p>{{もとにした資料}}。objectfinder で作ったページです。図を描くのに、ネットから Mermaid を読み込みます。</p>
+</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    securityLevel: "strict",
+    theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default",
+  });
+</script>
+</body>
+</html>
