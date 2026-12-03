@@ -22,4 +22,5 @@ skill は、誰が呼べるかで2つに分かれる。**User-invoked** は自�
 **User-invoked**
 
 - **[diff-tour](./skills/engineering/diff-tour/SKILL.md)**: 1つの PR か branch の差分を、spec の振る舞いごとの章に分けた1枚の HTML ページ（差分ツアー）にする。マージを決める前に、戻せない変更を実物の diff で読み、触れるものは動かして確かめる。詳しくは [docs](./docs/engineering/diff-tour.md)。
+- **[no-comments](./skills/engineering/no-comments/SKILL.md)**: ブランチの差分で足したコメントを、サブエージェント1つに消させる。残すのは決めた5種類の例外だけで、コメントの代わりにコードの形を直すべき所は、直さずに報告に残す。詳しくは [docs](./docs/engineering/no-comments.md)。
 - **[objectfinder](./skills/engineering/objectfinder/SKILL.md)**: 1つの PBI を、現在の状態と期待状態から、タスク、OOUI のオブジェクト、オブジェクトの流れまで進め、4枚の HTML ページに残す。タスクは、PBI の手段を知らない3つのサブエージェントが別々の角度から出した案を比べて決める。詳しくは [docs](./docs/engineering/objectfinder.md)。
