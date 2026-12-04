@@ -1,0 +1,11 @@
+{
+  "name": "yoshino",
+  "description": "Personal Claude Code skills that add the steps missing from the mattpocock/skills flow.",
+  "repository": "https://github.com/yoshino/skills",
+  "license": "MIT",
+  "skills": [
+    "./skills/engineering/diff-tour",
+    "./skills/engineering/no-comments",
+    "./skills/engineering/objectfinder"
+  ]
+}

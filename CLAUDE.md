@@ -14,7 +14,7 @@ Terms go in [GLOSSARY.md](./GLOSSARY.md). A decision a future reader would other
 
 Text or code taken from elsewhere is recorded in the skill's `CREDITS.md` (the top-level `CREDITS.md` for files outside the skills): the source, its commit, and the notice its license requires.
 
-`scripts/link-skills.sh` links every skill into `~/.claude/skills`. Re-run it after adding, removing, or renaming a skill.
+The repository loads as the plugin `yoshino`, so every skill runs as `/yoshino:<skill-name>`. Each skill is listed under `skills` in [.claude-plugin/plugin.json](./.claude-plugin/plugin.json); add, remove, or rename its entry with the skill. `scripts/link-skills.sh` links the repository into `~/.claude/skills/yoshino`, once per machine. Why there is a `plugin.json` but no marketplace: [ADR 0004](./.agents/adr/0004-plugin-json-only-for-the-namespace.md).
 
 No em-dashes in prose or code comments. Where a sentence reaches for one, rewrite it with a comma, colon, period, or parentheses.
 

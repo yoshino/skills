@@ -1,23 +1,29 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Links every skill in this repository into ~/.claude/skills. Each entry is a
-# symlink into this repository, so a `git pull` keeps the installed skills
-# current. Re-run after adding, removing, or renaming a skill. An entry that
-# is a real directory, not a symlink, is left alone and reported.
+# Links this repository into ~/.claude/skills/yoshino. The repository holds
+# .claude-plugin/plugin.json, so Claude Code loads the folder as the plugin
+# "yoshino" and each skill runs as /yoshino:<skill-name>. The link points into
+# this checkout, so a `git pull` keeps the skills current. Run it once per
+# machine. A link to a single skill of this repository, left by the earlier
+# version of this script, is removed so that no skill is listed twice.
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$HOME/.claude/skills"
+TARGET="$DEST/yoshino"
 mkdir -p "$DEST"
 
 find "$REPO/skills" -name SKILL.md -print0 | while IFS= read -r -d '' skill_md; do
-  src="$(dirname "$skill_md")"
-  name="$(basename "$src")"
-  target="$DEST/$name"
-  if [ -e "$target" ] && [ ! -L "$target" ]; then
-    echo "skipped $name: $target is not a symlink" >&2
-    continue
+  name="$(basename "$(dirname "$skill_md")")"
+  if [ -L "$DEST/$name" ]; then
+    rm "$DEST/$name"
+    echo "removed the old link $name"
   fi
-  ln -sfn "$src" "$target"
-  echo "linked $name -> $src"
 done
+
+if [ -e "$TARGET" ] && [ ! -L "$TARGET" ]; then
+  echo "skipped: $TARGET is not a symlink" >&2
+  exit 1
+fi
+ln -sfn "$REPO" "$TARGET"
+echo "linked yoshino -> $REPO"

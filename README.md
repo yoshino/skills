@@ -9,7 +9,7 @@ git clone https://github.com/yoshino/skills.git
 skills/scripts/link-skills.sh
 ```
 
-各 skill が `~/.claude/skills` へのシンボリックリンクになるので、`git pull` すれば入っている skill も新しくなる。skill を足したり消したりしたら、もう一度走らせる。
+リポジトリが `~/.claude/skills/yoshino` へのシンボリックリンクになり、Claude Code が `yoshino` という plugin として読み込む。skill は `/yoshino:diff-tour` のように `yoshino:` を付けて呼ぶ。marketplace も `/plugin install` も使わない。リンクはこのリポジトリを指すので、`git pull` すれば入っている skill も新しくなる。走らせるのは最初の1回だけでよい。
 
 ## Reference
 

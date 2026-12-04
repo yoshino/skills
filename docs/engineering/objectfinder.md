@@ -6,12 +6,12 @@
 
 ## いつ使うか
 
-自分で `/objectfinder` と打つ。[agent](https://www.aihero.dev/ai-coding-dictionary/agent) が勝手に呼ぶことはない。PBI に取りかかる最初に、何を作るかを決めるために使う。
+自分で `/yoshino:objectfinder` と打つ。[agent](https://www.aihero.dev/ai-coding-dictionary/agent) が勝手に呼ぶことはない。PBI に取りかかる最初に、何を作るかを決めるために使う。
 
 | 状況 | 打つもの |
 | --- | --- |
-| PBI が Notion や issue にある | `/objectfinder <PBI の URL>` |
-| PBI が手元のファイルにある | `/objectfinder <パス>` |
+| PBI が Notion や issue にある | `/yoshino:objectfinder <PBI の URL>` |
+| PBI が手元のファイルにある | `/yoshino:objectfinder <パス>` |
 | 途中のステップで止めてある | 同じものを打つ（続きから始めるかを聞かれる） |
 
 1つのセッションに収まらない大きな仕事なら、先に [wayfinder](https://aihero.dev/skills-wayfinder) で道を探す。PBI ではない計画を問い詰めて言葉を固めるだけなら、[grill-with-docs](https://aihero.dev/skills-grill-with-docs) を使う。

@@ -6,13 +6,13 @@
 
 ## いつ使うか
 
-自分で `/no-comments` と打つ。[agent](https://www.aihero.dev/ai-coding-dictionary/agent) が勝手に呼ぶことはない。実装を終えて、レビューに出す前に使う。
+自分で `/yoshino:no-comments` と打つ。[agent](https://www.aihero.dev/ai-coding-dictionary/agent) が勝手に呼ぶことはない。実装を終えて、レビューに出す前に使う。
 
 | 状況 | 打つもの |
 | --- | --- |
-| default branch から足したコメントを消す | `/no-comments` |
-| ほかのブランチや commit からの差分にする | `/no-comments <ブランチか commit>` |
-| 決まったファイルのコメントを、前からあるものも含めて全部見る | `/no-comments <パス>...` |
+| default branch から足したコメントを消す | `/yoshino:no-comments` |
+| ほかのブランチや commit からの差分にする | `/yoshino:no-comments <ブランチか commit>` |
+| 決まったファイルのコメントを、前からあるものも含めて全部見る | `/yoshino:no-comments <パス>...` |
 
 コメントの書き方を、消さずにレビューで指摘させたいだけなら、coding standards に書いて [code-review](https://aihero.dev/skills-code-review) に任せる。
 
