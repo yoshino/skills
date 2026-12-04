@@ -19,3 +19,17 @@ Text or code taken from elsewhere is recorded in the skill's `CREDITS.md` (the t
 No em-dashes in prose or code comments. Where a sentence reaches for one, rewrite it with a comma, colon, period, or parentheses.
 
 This repository is public. Leave out private repository names, people, and anything else from the projects the skills were tried on, tests and examples included.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in this repository's GitHub Issues, used through `gh`. See [.agents/issue-tracker.md](./.agents/issue-tracker.md).
+
+### Triage labels
+
+The five default triage labels, each named after its role. See [.agents/triage-labels.md](./.agents/triage-labels.md).
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` at the root, ADRs in `.agents/adr/`. See [.agents/domain.md](./.agents/domain.md).
