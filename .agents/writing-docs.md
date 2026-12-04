@@ -12,7 +12,7 @@ Keep this order. 何をするか, いつ使うか and どこに位置するか a
 
 **`## 何をするか`.** One or two paragraphs. Lead with the skill's job in one sentence, then its **defining constraint**: the one fact that makes it behave differently from the obvious default. Write it as a plain sentence, never as a labelled aside such as 「ポイントは」.
 
-**`## いつ使うか`.** Two beats. The invocation mode: 「自分で `/<name>` と打つ。agent が勝手に呼ぶことはない。」 for a user-invoked skill, 「`/<name>` と打つか、作業が合えば agent が自分で使う。」 for a model-invoked one. Then the trigger boundary: when to reach for it and, where a sibling is easy to confuse with it, which to use instead.
+**`## いつ使うか`.** Two beats. The invocation mode: 「自分で `/yoshino:<name>` と打つ。agent が勝手に呼ぶことはない。」 for a user-invoked skill, 「`/yoshino:<name>` と打つか、作業が合えば agent が自分で使う。」 for a model-invoked one. Then the trigger boundary: when to reach for it and, where a sibling is easy to confuse with it, which to use instead.
 
 **`## 前提`.** Only when the skill needs something in place: tools, an earlier setup, a place it writes to. Omit the heading otherwise.
 

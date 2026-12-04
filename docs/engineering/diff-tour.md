@@ -6,13 +6,13 @@
 
 ## いつ使うか
 
-自分で `/diff-tour` と打つ。agent が勝手に呼ぶことはない。implement-spec と code-review が済み、マージを決める直前に使う。
+自分で `/yoshino:diff-tour` と打つ。agent が勝手に呼ぶことはない。implement-spec と code-review が済み、マージを決める直前に使う。
 
 | 状況 | 打つもの |
 | --- | --- |
-| PR が開いている | `/diff-tour 49` か `/diff-tour <PR の URL>` |
-| PR を開く前の branch | `/diff-tour <branch 名>` |
-| 今いる branch | `/diff-tour`（PR があればそれを使う） |
+| PR が開いている | `/yoshino:diff-tour 49` か `/yoshino:diff-tour <PR の URL>` |
+| PR を開く前の branch | `/yoshino:diff-tour <branch 名>` |
+| 今いる branch | `/yoshino:diff-tour`（PR があればそれを使う） |
 
 同僚に変更を説明する PR の本文なら、これではなく [pr](https://aihero.dev/skills-pr) を使う。差分ツアーは、spec を書いた本人が読む前提で書かれる。
 
