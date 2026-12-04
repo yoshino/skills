@@ -111,14 +111,21 @@ PR_ARG = re.compile(r"#?\d+|https://github\.com/[\w.-]+/[\w.-]+/pull/\d+/?")
 
 
 def branch_pr(branch: str) -> dict | None:
-    """The branch's open pull request, else its latest one."""
-    prs = gh("pr", "list", "--head", branch, "--state", "all", "--json", PR_FIELDS)
-    return next((p for p in prs if p["state"] == "OPEN"), prs[0] if prs else None)
+    """The open pull request from this repository's branch. A merged or closed
+    one, or one from a fork's branch of the same name, is not it."""
+    prs = gh("pr", "list", "--head", branch, "--state", "all",
+             "--json", f"{PR_FIELDS},isCrossRepository")
+    return next((p for p in prs if p["state"] == "OPEN" and not p["isCrossRepository"]), None)
 
 
 def pr_repo(url: str) -> str:
     """`owner/name` from a pull request URL."""
     return "/".join(url.split("/")[3:5])
+
+
+def viewer() -> str:
+    """The login of the account gh acts as."""
+    return gh("api", "user")["login"]
 
 
 def same(a: str, b: str) -> bool:
@@ -135,7 +142,7 @@ def pr_arg(value: str) -> str:
 
 def start(target: str | None) -> dict:
     repo = gh("repo", "view", "--json", "nameWithOwner,defaultBranchRef")
-    viewer = gh("api", "user")["login"]
+    login = viewer()
     branch = current_branch()
     if target:
         pr = gh("pr", "view", target, "--json", PR_FIELDS)
@@ -146,7 +153,7 @@ def start(target: str | None) -> dict:
     return {
         "repo": repo["nameWithOwner"],
         "default_branch": repo["defaultBranchRef"]["name"],
-        "viewer": viewer,
+        "viewer": login,
         "branch": branch,
         "uncommitted": uncommitted(),
         "unpushed": unpushed(pr["headRefOid"] if checked_out else None),
@@ -159,7 +166,7 @@ def start(target: str | None) -> dict:
             "head": pr["headRefName"],
             "base": pr["baseRefName"],
             "head_sha": pr["headRefOid"],
-            "mine": same(pr["author"]["login"], viewer),
+            "mine": same(pr["author"]["login"], login),
             "checked_out": checked_out,
         },
         "deadline": (datetime.now().astimezone() + WATCH).isoformat(timespec="seconds"),
@@ -210,6 +217,12 @@ MARKED = re.compile(re.escape(MARKER) + r"\b(.*?)-->", re.S)
 ANSWERS = re.compile(r"\b(conversation|inline|review):(\d+)\b")
 
 
+def marker(kind: str, comment_id: int) -> str:
+    """The marker a reply carries to answer one comment; MARKED and ANSWERS
+    read it back."""
+    return f"{MARKER} answers={kind}:{comment_id} -->"
+
+
 def heard(c: dict, bots: list[str]) -> bool:
     """Whether the watch reads this author: a person with write access, or a
     bot the user named (with or without its `[bot]` suffix)."""
@@ -234,11 +247,11 @@ def comment_events(repo: str, number: int, bots: list[str]) -> list[dict]:
     """Unanswered comments the watch reads: conversation comments, comments
     on a line, and review bodies, in that order."""
     path = f"repos/{repo}"
-    talk = gh_list(f"{path}/issues/{number}/comments?per_page=100")
-    lines = gh_list(f"{path}/pulls/{number}/comments?per_page=100")
+    conversation = gh_list(f"{path}/issues/{number}/comments?per_page=100")
+    inline = gh_list(f"{path}/pulls/{number}/comments?per_page=100")
     reviews = [r for r in gh_list(f"{path}/pulls/{number}/reviews?per_page=100")
                if r.get("state") not in ("PENDING", "DISMISSED")]
-    done = answered(talk + lines + reviews, gh("api", "user")["login"])
+    done = answered(conversation + inline + reviews, viewer())
 
     def event(kind: str, c: dict, **extra) -> dict | None:
         body = c.get("body") or ""
@@ -246,12 +259,12 @@ def comment_events(repo: str, number: int, bots: list[str]) -> list[dict]:
             return None
         return {"event": "comment", "kind": kind, "id": c["id"], **extra,
                 "author": c["user"]["login"], "body": body, "url": c["html_url"],
-                "marker": f"{MARKER} answers={kind}:{c['id']} -->"}
+                "marker": marker(kind, c["id"])}
 
-    found = [event("conversation", c) for c in talk]
+    found = [event("conversation", c) for c in conversation]
     found += [event("inline", c, thread=c.get("in_reply_to_id") or c["id"], path=c.get("path"),
                     line=c.get("line") or c.get("original_line"))
-              for c in lines]
+              for c in inline]
     found += [event("review", c, state=c["state"]) for c in reviews]
     return [e for e in found if e]
 

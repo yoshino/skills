@@ -138,6 +138,7 @@ class ShipTest(unittest.TestCase):
             "headRefName": BRANCH,
             "baseRefName": "main",
             "headRefOid": self.ws.head,
+            "isCrossRepository": False,
             "mergeable": "MERGEABLE",
             "statusCheckRollup": [],
             **overrides,
@@ -196,6 +197,21 @@ class StartTest(ShipTest):
             "draft": False, "author": ME, "head": BRANCH, "base": "main",
             "head_sha": self.ws.head, "mine": True, "checked_out": True,
         })
+
+    def test_a_branch_whose_only_pr_was_merged_has_no_pr(self) -> None:
+        merged = self.pr(number=9, url=f"https://github.com/{REPO}/pull/9", state="MERGED")
+
+        facts = self.start(prs=[merged])
+
+        self.assertIsNone(facts["pr"])
+
+    def test_a_pr_from_a_fork_branch_of_the_same_name_is_not_this_branchs(self) -> None:
+        fork = self.pr(number=40, url=f"https://github.com/{REPO}/pull/40",
+                       author={"login": "mallory", "is_bot": False}, isCrossRepository=True)
+
+        facts = self.start(prs=[fork])
+
+        self.assertIsNone(facts["pr"])
 
     def test_a_draft_pr_stays_reported_as_draft(self) -> None:
         facts = self.start(prs=[self.pr(isDraft=True)])
@@ -309,7 +325,7 @@ def review(id: int, login: str, association: str, body: str, *,
 
 class CheckTest(ShipTest):
     def check(self, pr: dict | None = None, *, until: str = LATER, bots: tuple = (),
-              conversation: list | None = None, inline: list | None = None,
+              conversation: list | Raw | None = None, inline: list | None = None,
               reviews: list | None = None) -> tuple[int, dict]:
         self.ws.github([
             (r"^pr view\b", pr or self.pr()),
@@ -507,17 +523,10 @@ class CheckTest(ShipTest):
     def test_reads_every_page_of_comments(self) -> None:
         pages = (json.dumps([conversation(501, "alice", "MEMBER", "First page.")])
                  + json.dumps([conversation(502, "alice", "MEMBER", "Second page.")]) + "\n")
-        self.ws.github([
-            (r"^pr view\b", self.pr()),
-            (r"^api user\b", {"login": ME, "type": "User"}),
-            (rf"^api .*repos/{REPO}/issues/12/comments\b", Raw(pages)),
-            (rf"^api .*repos/{REPO}/pulls/12/comments\b", []),
-            (rf"^api .*repos/{REPO}/pulls/12/reviews\b", []),
-        ])
 
-        r = self.ws.run("check", URL, "--until", LATER)
+        code, out = self.check(conversation=Raw(pages))
 
-        self.assertEqual([e["id"] for e in json.loads(r.stdout)["events"]], [501, 502])
+        self.assertEqual([e["id"] for e in out["events"]], [501, 502])
 
     def test_nothing_to_act_on_is_quiet(self) -> None:
         code, out = self.check()
