@@ -6,6 +6,7 @@
   "skills": [
     "./skills/engineering/diff-tour",
     "./skills/engineering/no-comments",
-    "./skills/engineering/objectfinder"
+    "./skills/engineering/objectfinder",
+    "./skills/engineering/ship"
   ]
 }
